@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace TelefonRehberi
+{
+    // Kişi Modeli
+    class Person
+    {
+        public string Name { get; set; }
+        public string Surname { get; set; }
+        public string Phone { get; set; }
+    }
+
+    // Telefon Rehberi İşlemleri
+    class PhoneBook
+    {
+        private List<Person> persons = new List<Person>();
+
+        public PhoneBook()
+        {
+            // Varsayılan 5 kişi
+            persons.Add(new Person { Name = "Ahmet", Surname = "Yılmaz", Phone = "1111" });
+            persons.Add(new Person { Name = "Mehmet", Surname = "Demir", Phone = "2222" });
+            persons.Add(new Person { Name = "Ayşe", Surname = "Kaya", Phone = "3333" });
+            persons.Add(new Person { Name = "Fatma", Surname = "Çelik", Phone = "4444" });
+            persons.Add(new Person { Name = "Ali", Surname = "Şahin", Phone = "5555" });
+        }
+
+        // (1) Numara Kaydet
+        public void AddPerson()
+        {
+            Console.Write("Lütfen isim giriniz: ");
+            string name = Console.ReadLine();
+
+            Console.Write("Lütfen soyisim giriniz: ");
+            string surname = Console.ReadLine();
+
+            Console.Write("Lütfen telefon numarası giriniz: ");
+            string phone = Console.ReadLine();
+
+            persons.Add(new Person { Name = name, Surname = surname, Phone = phone });
+            Console.WriteLine("Kişi başarıyla eklenmiştir.");
+        }
+
+        // (2) Numara Sil
+        public void DeletePerson()
+        {
+            Console.Write("Lütfen silmek istediğiniz kişinin adını ya da soyadını giriniz: ");
+            string input = Console.ReadLine();
+
+            var person = persons
+                .FirstOrDefault(p => p.Name.Equals(input, StringComparison.OrdinalIgnoreCase) ||
+                                     p.Surname.Equals(input, StringComparison.OrdinalIgnoreCase));
+
+            if (person == null)
+            {
+                Console.WriteLine("Aradığınız kriterlere uygun veri bulunamadı.");
+                Console.WriteLine("(1) Silmeyi sonlandır");
+                Console.WriteLine("(2) Yeniden dene");
+
+                string choice = Console.ReadLine();
+                if (choice == "2")
+                    DeletePerson();
+            }
+            else
+            {
+                Console.Write($"{person.Name} isimli kişi silinecek, onaylıyor musunuz? (y/n): ");
+                string confirm = Console.ReadLine();
+
+                if (confirm.ToLower() == "y")
+                {
+                    persons.Remove(person);
+                    Console.WriteLine("Kişi silindi.");
+                }
+            }
+        }
+
+        // (3) Numara Güncelle
+        public void UpdatePerson()
+        {
+            Console.Write("Lütfen güncellemek istediğiniz kişinin adını veya soyadını giriniz: ");
+            string input = Console.ReadLine();
+
+            var person = persons
+                .FirstOrDefault(p => p.Name.Equals(input, StringComparison.OrdinalIgnoreCase) ||
+                                     p.Surname.Equals(input, StringComparison.OrdinalIgnoreCase));
+
+            if (person == null)
+            {
+                Console.WriteLine("Aradığınız kriterlere uygun veri bulunamadı.");
+                Console.WriteLine("(1) Güncellemeyi sonlandır");
+                Console.WriteLine("(2) Yeniden dene");
+
+                string choice = Console.ReadLine();
+                if (choice == "2")
+                    UpdatePerson();
+            }
+            else
+            {
+                Console.Write("Yeni telefon numarasını giriniz: ");
+                person.Phone = Console.ReadLine();
+                Console.WriteLine("Numara başarıyla güncellendi.");
+            }
+        }
+
+        // (4) Listeleme
+        public void ListPersons()
+        {
+            Console.WriteLine("A-Z için (1), Z-A için (2): ");
+            string choice = Console.ReadLine();
+
+            IEnumerable<Person> list = persons;
+
+            if (choice == "1")
+                list = persons.OrderBy(p => p.Name);
+            else if (choice == "2")
+                list = persons.OrderByDescending(p => p.Name);
+
+            Console.WriteLine("\nTelefon Rehberi");
+            Console.WriteLine("************************************************");
+
+            foreach (var p in list)
+            {
+                Console.WriteLine($"İsim: {p.Name} Soyisim: {p.Surname} Telefon: {p.Phone}");
+            }
+        }
+
+        // (5) Arama
+        public void Search()
+        {
+            Console.WriteLine("Arama Tipi:");
+            Console.WriteLine("(1) İsim/Soyisim");
+            Console.WriteLine("(2) Telefon");
+
+            string choice = Console.ReadLine();
+            List<Person> result = new List<Person>();
+
+            if (choice == "1")
+            {
+                Console.Write("İsim veya soyisim giriniz: ");
+                string input = Console.ReadLine();
+
+                result = persons
+                    .Where(p => p.Name.Equals(input, StringComparison.OrdinalIgnoreCase) ||
+                                p.Surname.Equals(input, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+            else if (choice == "2")
+            {
+                Console.Write("Telefon numarası giriniz: ");
+                string input = Console.ReadLine();
+
+                result = persons
+                    .Where(p => p.Phone == input)
+                    .ToList();
+            }
+
+            Console.WriteLine("\nArama Sonuçlarınız");
+            Console.WriteLine("************************************************");
+
+            if (result.Count == 0)
+            {
+                Console.WriteLine("Hiç kayıt bulunamadı.");
+            }
+            else
+            {
+                foreach (var p in result)
+                {
+                    Console.WriteLine($"İsim: {p.Name} Soyisim: {p.Surname} Telefon: {p.Phone}");
+                }
+            }
+        }
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            PhoneBook phoneBook = new PhoneBook();
+            while (true)
+            {
+                Console.WriteLine("\nLütfen yapmak istediğiniz işlemi seçiniz :)");
+                Console.WriteLine("*******************************************");
+                Console.WriteLine("(1) Yeni Numara Kaydetmek");
+                Console.WriteLine("(2) Varolan Numarayı Silmek");
+                Console.WriteLine("(3) Varolan Numarayı Güncelleme");
+                Console.WriteLine("(4) Rehberi Listelemek");
+                Console.WriteLine("(5) Rehberde Arama Yapmak");
+                Console.WriteLine("(0) Çıkış");
+
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1":
+                        phoneBook.AddPerson();
+                        break;
+                    case "2":
+                        phoneBook.DeletePerson();
+                        break;
+                    case "3":
+                        phoneBook.UpdatePerson();
+                        break;
+                    case "4":
+                        phoneBook.ListPersons();
+                        break;
+                    case "5":
+                        phoneBook.Search();
+                        break;
+                    case "0":
+                        return;
+                    default:
+                        Console.WriteLine("Geçersiz seçim!");
+                        break;
+                }
+            }
+        }
+    }
+}
